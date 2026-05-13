@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>יוצרי המהפכה - סימולטור לימודי</title>
+  <style>
+    :root {
+      --bg: #1f2326;
+      --card: #f3ead8;
+      --paper: #fff7e8;
+      --ink: #1f2326;
+      --muted: #6b5b49;
+      --copper: #b46a3c;
+      --dark: #2c2a27;
+      --good: #2f7d4f;
+      --bad: #a64035;
+      --line: #d7c4a8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Noto Sans Hebrew", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(180,106,60,0.25), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(255,247,232,0.12), transparent 18%),
+        linear-gradient(135deg, #16191b, #2b2925);
+      min-height: 100vh;
+    }
+
+    .factory-bg {
+      min-height: 100vh;
+      padding: 24px;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 12px);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      color: #fff7e8;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .gear {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--copper);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.08);
+    }
+
+    .teacher-btn {
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff7e8;
+      background: rgba(0,0,0,0.25);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.28);
+    }
+
+    .paper {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      line-height: 1.75;
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: clamp(32px, 5vw, 58px); margin-bottom: 8px; }
+    h2 { font-size: clamp(26px, 4vw, 40px); margin-bottom: 8px; }
+    h3 { font-size: 22px; }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.7;
+      max-width: 820px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: stretch; }
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 17px;
+      font-family: inherit;
+      background: #fffaf0;
+      outline: none;
+    }
+
+    textarea { min-height: 120px; resize: vertical; line-height: 1.7; }
+
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 20px;
+      font-size: 17px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--dark);
+      color: #fff7e8;
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--dark);
+      border: 1px solid var(--dark);
+    }
+
+    .btn.copper { background: var(--copper); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .spaced { margin-top: 18px; }
+    .hidden { display: none !important; }
+
+    .progress-wrap {
+      margin: 14px 0 22px;
+      background: #d8c5a6;
+      border-radius: 999px;
+      height: 13px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--copper), #6a3c25);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: right;
+      margin: 10px 0;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fffaf0;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .option:hover { background: #f8ead1; }
+    .option.selected { border: 2px solid var(--dark); background: #f6e1bc; }
+    .option.good { border-color: var(--good); background: #dff1e5; }
+    .option.bad { border-color: var(--bad); background: #f5ddd9; }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(180,106,60,0.16);
+      color: #6a3c25;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .side-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .side-list li {
+      padding: 11px 12px;
+      background: #fff7e8;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .side-list li.done { background: #dff1e5; }
+    .side-list li.current { background: var(--dark); color: #fff7e8; }
+
+    .feedback {
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 16px;
+      line-height: 1.75;
+      border: 1px solid var(--line);
+    }
+
+    .feedback.good { background: #dff1e5; }
+    .feedback.bad { background: #f8e6c8; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fffaf0;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      text-align: right;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th { background: #e8d5b5; }
+
+    .summary-box {
+      background: #fffaf0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 12px 0;
+      line-height: 1.8;
+    }
+
+    .small { font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="factory-bg">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand"><div class="gear">⚙️</div><div>יוצרי המהפכה</div></div>
+        <button class="teacher-btn" onclick="showTeacher()">כניסת מורה / טבלת סיכום</button>
+      </div>
+
+      <section id="screenStart" class="card">
+        <span class="badge">סימולטור לימודי</span>
+        <h1>יוצרי המהפכה</h1>
+        <p class="subtitle">
+          במסע הזה נלמד על המהפכה התעשייתית דרך החלטות, שאלות ומשימות:
+          מכונות, מפעלים, ניצול ילדים, התפתחות בתי הספר והקשר למהפכות של היום. הגרסה המורחבת כוללת 30 שאלות סגורות ו־3 שאלות פתוחות.
+        </p>
+
+        <div class="paper spaced">
+          <h3>כניסה לתלמיד</h3>
+          <label for="studentName"><strong>שם התלמיד/ה:</strong></label>
+          <input id="studentName" placeholder="כתבו שם מלא..." autocomplete="name" />
+          <p class="small">השם ישמש לדף הסיכום האישי ולטבלת המורה.</p>
+        </div>
+
+        <div class="row spaced">
+          <button class="btn copper" onclick="startGame()">התחילו את המסע</button>
+        </div>
+      </section>
+
+      <section id="screenQuiz" class="hidden">
+        <div class="grid">
+          <main class="card">
+            <div class="row" style="justify-content:space-between;">
+              <span class="badge" id="questionBadge"></span>
+              <strong id="scoreBox">ניקוד: 0</strong>
+            </div>
+
+            <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+
+            <h2 id="questionTitle"></h2>
+            <div id="questionStory" class="paper"></div>
+
+            <h3 id="questionText" class="spaced"></h3>
+            <div id="options"></div>
+
+            <div id="feedback" class="feedback hidden"></div>
+
+            <div class="row spaced">
+              <button id="checkBtn" class="btn" onclick="checkAnswer()" disabled>בדיקת תשובה</button>
+              <button id="nextBtn" class="btn copper hidden" onclick="nextQuestion()">המשך</button>
+            </div>
+          </main>
+
+          <aside class="card">
+            <h3>מפת המסע</h3>
+            <ul id="journeyList" class="side-list"></ul>
+            <div class="paper spaced">
+              <strong>מטרה:</strong>
+              להבין לא רק מה קרה, אלא גם מי הרוויח, מי נפגע, ואיך חברה יכולה להתמודד עם שינוי טכנולוגי.
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="screenOpen" class="card hidden">
+        <span class="badge">שאלות פתוחות</span>
+        <h2>חיבור וחשיבה עצמאית</h2>
+        <p class="subtitle">ענו על שלוש השאלות. אין כאן תשובה אחת נכונה — המטרה היא להסביר, לקשר ולחשוב.</p>
+
+        <div class="paper spaced">
+          <h3>1. ניצול ילדים</h3>
+          <p>הסבירו למה ילדים עבדו במפעלים, ומה היה המחיר האנושי של זה.</p>
+          <textarea id="open1" placeholder="כתבו כאן..."></textarea>
+        </div>
+
+        <div class="paper spaced">
+          <h3>2. בתי הספר</h3>
+          <p>הסבירו למה החברה התעשייתית הייתה צריכה לפתח בתי ספר ציבוריים.</p>
+          <textarea id="open2" placeholder="כתבו כאן..."></textarea>
+        </div>
+
+        <div class="paper spaced">
+          <h3>3. מהפכה היום</h3>
+          <p>בחרו מהפכה טכנולוגית שמתרחשת היום. מה אפשר ללמוד מהמהפכה התעשייתית כדי להתמודד איתה נכון?</p>
+          <textarea id="open3" placeholder="כתבו כאן..."></textarea>
+        </div>
+
+        <div class="row spaced">
+          <button class="btn copper" onclick="finishGame()">סיום וקבלת דף סיכום</button>
+        </div>
+      </section>
+
+      <section id="screenSummary" class="card hidden">
+        <span class="badge">דף סיכום אישי</span>
+        <h2 id="summaryTitle"></h2>
+        <div id="studentSummary"></div>
+
+        <div class="row spaced">
+          <button class="btn" onclick="window.print()">הדפסת סיכום</button>
+          <button class="btn secondary" onclick="restart()">תלמיד נוסף</button>
+          <button class="btn secondary" onclick="showTeacher()">מעבר לטבלת מורה</button>
+        </div>
+      </section>
+
+      <section id="screenTeacher" class="card hidden">
+        <span class="badge">אזור מורה</span>
+        <h2>טבלת סיכום תלמידים</h2>
+        <p class="subtitle">
+          הטבלה הזו נשמרת בדפדפן שבו האפליקציה רצה. אם כל תלמיד עובד במכשיר אחר,
+          צריך לחבר את האפליקציה ל-Google Sheets / Firebase כדי שכל התוצאות יגיעו אליך אוטומטית.
+        </p>
+
+        <div class="row spaced">
+          <button class="btn copper" onclick="exportCSV()">ייצוא CSV</button>
+          <button class="btn secondary" onclick="clearResults()">מחיקת הטבלה</button>
+          <button class="btn secondary" onclick="goHome()">חזרה למסך פתיחה</button>
+        </div>
+
+        <div class="spaced" style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>שם</th>
+                <th>תאריך</th>
+                <th>ניקוד</th>
+                <th>אחוז הצלחה</th>
+                <th>שאלה פתוחה 1</th>
+                <th>שאלה פתוחה 2</th>
+                <th>שאלה פתוחה 3</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"; 
+// אופציונלי: אם מחברים ל-Google Sheets, שמים כאן URL של Google Apps Script Web App.
+
+const questions = [
+  {
+    "unit": "לפני המכונות",
+    "title": "העולם הישן",
+    "story": "לפני המהפכה התעשייתית, רוב הייצור נעשה בידיים, בבית או בבתי מלאכה קטנים. התהליך היה איטי ותלוי במיומנות של בעלי מלאכה.",
+    "q": "מה הייתה אחת הבעיות המרכזיות בעולם הישן?",
+    "options": [
+      "ייצור מהיר מדי",
+      "ייצור איטי שנעשה בעיקר בידיים",
+      "לא היו אנשים שרצו לקנות מוצרים",
+      "לא היו כפרים"
+    ],
+    "correct": 1,
+    "feedback": "נכון. לפני המכונות, הייצור היה איטי ומוגבל יותר."
+  },
+  {
+    "unit": "לפני המכונות",
+    "title": "חקלאות וחיי כפר",
+    "story": "רבים חיו בכפרים ועבדו בחקלאות. החיים היו תלויים בעונות השנה, במזג האוויר ובכוח העבודה של המשפחה.",
+    "q": "מה מאפיין את החיים לפני התיעוש?",
+    "options": [
+      "רוב האנשים עבדו במשרדים",
+      "החיים היו קשורים מאוד לחקלאות ולעונות השנה",
+      "כולם עבדו ברובוטיקה",
+      "לא היו משפחות"
+    ],
+    "correct": 1,
+    "feedback": "נכון. החיים הכפריים והחקלאיים היו מרכזיים לפני התיעוש."
+  },
+  {
+    "unit": "לפני המכונות",
+    "title": "בית המלאכה",
+    "story": "לפני התעשייה הגדולה, בעלי מלאכה עבדו בסדנאות קטנות או בבית. הם הכירו את כל שלבי העבודה וייצרו בכמויות קטנות.",
+    "q": "מה אפיין את עבודת בעלי המלאכה לפני המפעלים הגדולים?",
+    "options": [
+      "ייצור אישי ואיטי יחסית",
+      "פס ייצור ממוחשב",
+      "רובוטים בכל בית מלאכה",
+      "ייצור של מיליוני מוצרים ביום"
+    ],
+    "correct": 0,
+    "feedback": "נכון. העבודה הייתה בדרך כלל אישית, מקומית ואיטית יותר מהייצור התעשייתי."
+  },
+  {
+    "unit": "לפני המכונות",
+    "title": "ייצור ביתי",
+    "story": "משפחות רבות השתתפו בייצור ביתי: טוויה, אריגה, תיקון כלים או הכנת מזון. העבודה והבית היו קרובים מאוד זה לזה.",
+    "q": "מה ההבדל המרכזי בין ייצור ביתי לבין ייצור במפעל?",
+    "options": [
+      "בייצור ביתי עובדים בדרך כלל בקנה מידה קטן יותר",
+      "בייצור ביתי תמיד יש מכונות קיטור",
+      "במפעלים אין חלוקת עבודה",
+      "אין הבדל בכלל"
+    ],
+    "correct": 0,
+    "feedback": "נכון. ייצור ביתי היה מצומצם ומשפחתי יותר, לעומת ייצור מפעלי גדול ומאורגן."
+  },
+  {
+    "unit": "לפני המכונות",
+    "title": "מגבלות העולם הישן",
+    "story": "כאשר הייצור איטי ותלוי בעבודת יד, קשה להוזיל מוצרים ולהגיע לכמויות גדולות. לכן מוצרים רבים היו יקרים יותר ופחות זמינים.",
+    "q": "למה מוצרים רבים היו יקרים או נדירים יותר לפני התיעוש?",
+    "options": [
+      "כי ייצור ידני לקח זמן רב והפיק מעט מוצרים",
+      "כי אף אחד לא ידע להשתמש בידיים",
+      "כי לא היה צורך במוצרים",
+      "כי כל המוצרים הגיעו מהחלל"
+    ],
+    "correct": 0,
+    "feedback": "נכון. כאשר מייצרים לאט ובכמויות קטנות, המחיר נוטה להיות גבוה יותר והזמינות נמוכה יותר."
+  },
+  {
+    "unit": "מכונות ומפעלים",
+    "title": "המכונה החדשה",
+    "story": "מכונות חדשות אפשרו לייצר יותר מוצרים בזמן קצר יותר. זה שינה את העבודה, את הכלכלה ואת חיי היומיום.",
+    "q": "מה הייתה ההשפעה המרכזית של המכונות?",
+    "options": [
+      "הן האטו את הייצור",
+      "הן האיצו את הייצור ושינו את עולם העבודה",
+      "הן ביטלו את הצורך במוצרים",
+      "הן החזירו את כולם לכפר"
+    ],
+    "correct": 1,
+    "feedback": "נכון. המכונות הפכו את הייצור למהיר והמוני יותר."
+  },
+  {
+    "unit": "מכונות ומפעלים",
+    "title": "פס ייצור",
+    "story": "כאשר העבודה מחולקת לשלבים קבועים, כל עובד מבצע פעולה מסוימת. כך אפשר לייצר מהר יותר, אך העבודה יכולה להפוך לחזרתית.",
+    "q": "מה היתרון המרכזי של חלוקת עבודה ופס ייצור?",
+    "options": [
+      "ייצור מהיר ומסודר יותר",
+      "פחות מוצרים",
+      "כל עובד עושה הכול לבד",
+      "אין צורך בתכנון"
+    ],
+    "correct": 0,
+    "feedback": "נכון. חלוקת עבודה מאפשרת ייצור מהיר, מסודר והמוני יותר."
+  },
+  {
+    "unit": "מכונות ומפעלים",
+    "title": "כוח הקיטור",
+    "story": "מנועי קיטור אפשרו להפעיל מכונות חזקות יותר ולא להיות תלויים רק בכוח אדם, בעלי חיים, רוח או מים.",
+    "q": "מדוע כוח הקיטור היה חשוב להתפתחות התעשייה?",
+    "options": [
+      "הוא סיפק כוח להפעלת מכונות",
+      "הוא ביטל לגמרי את הצורך בפחם",
+      "הוא נועד רק לבישול",
+      "הוא מנע מעבר לערים"
+    ],
+    "correct": 0,
+    "feedback": "נכון. כוח הקיטור היה מקור אנרגיה חשוב להפעלת מכונות, רכבות ומפעלים."
+  },
+  {
+    "unit": "מכונות ומפעלים",
+    "title": "ייצור המוני",
+    "story": "הייצור ההמוני אפשר לייצר כמויות גדולות של מוצרים דומים. הדבר הוריד מחירים והגדיל את זמינות המוצרים.",
+    "q": "מהי תוצאה אפשרית של ייצור המוני?",
+    "options": [
+      "יותר מוצרים זמינים במחיר נמוך יותר",
+      "כל מוצר נוצר רק פעם אחת",
+      "אין צורך בחומרי גלם",
+      "הייצור נעשה איטי יותר"
+    ],
+    "correct": 0,
+    "feedback": "נכון. ייצור המוני מאפשר ליותר אנשים לקנות מוצרים שהיו בעבר יקרים או נדירים."
+  },
+  {
+    "unit": "מכונות ומפעלים",
+    "title": "שינוי תפקיד העובד",
+    "story": "בעולם הישן עובד אחד היה יכול להכיר תהליך שלם. במפעל, העובד ביצע לעיתים פעולה אחת שוב ושוב כחלק ממערכת גדולה.",
+    "q": "מה השתנה בתפקיד העובד במפעל?",
+    "options": [
+      "העבודה נעשתה לעיתים חוזרת ומחולקת לשלבים",
+      "כל עובד הפך לבעל מפעל",
+      "העובדים הפסיקו לעבוד",
+      "לא הייתה השפעה על העבודה"
+    ],
+    "correct": 0,
+    "feedback": "נכון. במפעלים רבים העבודה חולקה לפעולות קטנות וחזרתיות."
+  },
+  {
+    "unit": "תנאי עבודה",
+    "title": "החיים במפעל",
+    "story": "במפעלים רבים עבדו שעות ארוכות, בתנאים קשים, עם רעש, עשן וסיכון לפציעות.",
+    "q": "מה אפשר ללמוד מהמהפכה התעשייתית?",
+    "options": [
+      "היא שיפרה הכול לכולם מיד",
+      "היא הביאה קדמה אבל גם יצרה קשיים ופערים",
+      "היא לא השפיעה על אנשים",
+      "היא ביטלה את הצורך בעבודה"
+    ],
+    "correct": 1,
+    "feedback": "נכון. המהפכה הביאה התקדמות לצד בעיות חברתיות קשות."
+  },
+  {
+    "unit": "תנאי עבודה",
+    "title": "ערים תעשייתיות",
+    "story": "עם צמיחת המפעלים אנשים רבים עברו לערים. הערים גדלו במהירות ולעיתים סבלו מצפיפות, זיהום ותנאי מחיה קשים.",
+    "q": "מה הייתה תוצאה של המעבר לערים?",
+    "options": [
+      "צפיפות וזיהום בערים",
+      "היעלמות כל המפעלים",
+      "חזרה מלאה לחקלאות",
+      "פחות צורך בתחבורה"
+    ],
+    "correct": 0,
+    "feedback": "נכון. התיעוש האיץ עיור ויצר גם צפיפות וזיהום."
+  },
+  {
+    "unit": "תנאי עבודה",
+    "title": "שעות עבודה",
+    "story": "בשלבים הראשונים של התיעוש, עובדים רבים עבדו ימים ארוכים מאוד, לעיתים ללא חופשות מסודרות וללא הגנות חוקיות משמעותיות.",
+    "q": "מה הייתה בעיה מרכזית בשעות העבודה במפעלים?",
+    "options": [
+      "שעות ארוכות מאוד ומעט מנוחה",
+      "יותר מדי חופשות",
+      "עבודה של דקה ביום",
+      "כל העובדים עבדו מהבית"
+    ],
+    "correct": 0,
+    "feedback": "נכון. שעות עבודה ארוכות היו אחת הבעיות המרכזיות של עובדי המפעלים."
+  },
+  {
+    "unit": "תנאי עבודה",
+    "title": "בטיחות",
+    "story": "המכונות במפעלים היו חזקות ולעיתים מסוכנות. בתקופה הראשונה לא תמיד היו תקנות בטיחות או אמצעי מיגון מתאימים.",
+    "q": "למה העבודה במפעלים הייתה מסוכנת?",
+    "options": [
+      "מכונות חזקות פעלו בלי מספיק אמצעי בטיחות",
+      "כי לא היו מכונות בכלל",
+      "כי עובדים ישנו כל היום",
+      "כי כולם עבדו רק בחוץ"
+    ],
+    "correct": 0,
+    "feedback": "נכון. מכונות, רעש, עייפות וחוסר פיקוח יצרו סכנות ממשיות לעובדים."
+  },
+  {
+    "unit": "תנאי עבודה",
+    "title": "פערים חברתיים",
+    "story": "בעלי מפעלים יכלו להתעשר מהייצור החדש, בעוד פועלים רבים חיו בשכר נמוך ובתנאים קשים.",
+    "q": "איזה פער חברתי התחזק בתקופת התיעוש?",
+    "options": [
+      "פער בין בעלי הון לבין פועלים",
+      "פער בין דגים לציפורים",
+      "פער בין מכונות לשמש",
+      "לא היו בכלל פערים"
+    ],
+    "correct": 0,
+    "feedback": "נכון. התיעוש יצר עושר חדש, אך הוא לא התחלק באופן שווה."
+  },
+  {
+    "unit": "עבודת ילדים",
+    "title": "ילדים במפעלים",
+    "story": "ילדים רבים נשלחו לעבוד כדי לעזור למשפחותיהם. הם עבדו שעות ארוכות, קיבלו שכר נמוך ולעיתים נפגעו.",
+    "q": "למה בעלי מפעלים העסיקו ילדים?",
+    "options": [
+      "כי ילדים היו בעלי המפעלים",
+      "כי היה אפשר לשלם להם מעט ולשלוט בהם בקלות",
+      "כי ילדים לא צריכים לישון",
+      "כי לא היו מבוגרים בעולם"
+    ],
+    "correct": 1,
+    "feedback": "נכון. ילדים היו כוח עבודה זול ופגיע."
+  },
+  {
+    "unit": "עבודת ילדים",
+    "title": "המחיר האנושי",
+    "story": "עבודת ילדים פגעה בלמידה, במשחק, בבריאות ובהתפתחות של ילדים. היא עוררה בהמשך ביקורת חברתית ודרישה לחוקים.",
+    "q": "מה היה אחד המחירים של עבודת ילדים?",
+    "options": [
+      "יותר זמן ללמידה",
+      "פגיעה בילדות, בבריאות ובלימודים",
+      "שכר גבוה לילדים",
+      "יותר חופשות"
+    ],
+    "correct": 1,
+    "feedback": "נכון. עבודת ילדים פגעה בילדות ובהזדמנויות העתידיות של הילדים."
+  },
+  {
+    "unit": "עבודת ילדים",
+    "title": "עוני משפחתי",
+    "story": "משפחות עניות רבות לא שלחו ילדים לעבוד כי רצו לפגוע בהם, אלא כי הן היו זקוקות לכל הכנסה כדי לשרוד.",
+    "q": "איזו סיבה דחפה משפחות לשלוח ילדים לעבודה?",
+    "options": [
+      "עוני וצורך בהכנסה נוספת",
+      "עודף כסף בבית",
+      "חובה ללמוד פחות",
+      "רצון שילדים לא יראו אור יום"
+    ],
+    "correct": 0,
+    "feedback": "נכון. עוני משפחתי היה גורם מרכזי שדחף ילדים לעבודה."
+  },
+  {
+    "unit": "עבודת ילדים",
+    "title": "ילדים ככוח עבודה פגיע",
+    "story": "ילדים לא יכלו להתמקח כמו מבוגרים, ולעיתים פחדו להתנגד. לכן היה קל יותר לנצל אותם.",
+    "q": "מדוע ילדים היו פגיעים במיוחד במקום העבודה?",
+    "options": [
+      "כי היה להם פחות כוח להתנגד ולהגן על עצמם",
+      "כי הם שלטו בכל החוקים",
+      "כי הם היו בעלי הקרקע",
+      "כי כולם הקשיבו להם תמיד"
+    ],
+    "correct": 0,
+    "feedback": "נכון. ילדים היו תלויים במבוגרים וחסרי כוח חברתי וכלכלי."
+  },
+  {
+    "unit": "עבודת ילדים",
+    "title": "חוקים ושינוי חברתי",
+    "story": "עם הזמן, ביקורת ציבורית ולחץ חברתי הובילו לדרישה להגביל עבודת ילדים ולפקח על תנאי העבודה.",
+    "q": "מה היה צעד חשוב בהתמודדות עם ניצול ילדים?",
+    "options": [
+      "חקיקה ופיקוח על עבודת ילדים",
+      "הגדלת שעות העבודה לילדים",
+      "ביטול בתי ספר",
+      "התעלמות מהבעיה"
+    ],
+    "correct": 0,
+    "feedback": "נכון. חוקים ופיקוח היו חלק חשוב מהמאבק נגד ניצול ילדים."
+  },
+  {
+    "unit": "בתי ספר",
+    "title": "חינוך ציבורי",
+    "story": "בהדרגה התחזקה ההבנה שילדים צריכים ללמוד ולא רק לעבוד. החברה התעשייתית גם הייתה זקוקה לאנשים שיודעים לקרוא, לכתוב ולחשב.",
+    "q": "למה התפתחו בתי ספר ציבוריים?",
+    "options": [
+      "כדי להגן על ילדים ולהכין אותם לחברה מודרנית",
+      "כדי שילדים יעבדו יותר שעות",
+      "כדי לסגור את כל הערים",
+      "כדי לבטל קריאה וכתיבה"
+    ],
+    "correct": 0,
+    "feedback": "נכון. בתי הספר התפתחו גם מתוך צורך חברתי וגם מתוך צורך כלכלי-מודרני."
+  },
+  {
+    "unit": "בתי ספר",
+    "title": "כישורים חדשים",
+    "story": "עולם העבודה החדש דרש מיומנויות: קריאה, כתיבה, חשבון, עמידה בזמנים ועבודה לפי כללים.",
+    "q": "איזו מיומנות התאימה במיוחד לחברה התעשייתית?",
+    "options": [
+      "אי ידיעת קריאה",
+      "קריאה, כתיבה וחשבון",
+      "התעלמות מזמן",
+      "עבודה בלי כללים"
+    ],
+    "correct": 1,
+    "feedback": "נכון. החברה התעשייתית חיזקה את הצורך במיומנויות בסיסיות."
+  },
+  {
+    "unit": "בתי ספר",
+    "title": "בית הספר והזמן",
+    "story": "במפעלים היה חשוב להגיע בזמן, לעבוד לפי סדר יום ולפעול בתוך מערכת מסודרת. גם בתי הספר אימנו תלמידים בסדר, זמנים וכללים.",
+    "q": "איזה קשר היה בין בית הספר לבין החברה התעשייתית?",
+    "options": [
+      "בית הספר חינך גם לעמידה בזמנים ולעבודה לפי כללים",
+      "בית הספר ביטל לגמרי את הצורך בלמידה",
+      "בית הספר היה רק מקום שינה",
+      "לא היה קשר בכלל"
+    ],
+    "correct": 0,
+    "feedback": "נכון. בתי הספר לא רק לימדו ידע, אלא גם הרגלים שהתאימו לחברה מודרנית ותעשייתית."
+  },
+  {
+    "unit": "בתי ספר",
+    "title": "הילדות משתנה",
+    "story": "כאשר ילדים עוברים מהמפעל לבית הספר, החברה מתחילה לראות בילדות תקופה של למידה, התפתחות והכנה לעתיד.",
+    "q": "איזה שינוי בתפיסת הילדות קשור להתפתחות בתי הספר?",
+    "options": [
+      "ילדים נתפסים יותר כלומדים ולא רק ככוח עבודה",
+      "ילדים נתפסים כמכונות",
+      "ילדים מפסיקים להתפתח",
+      "ילדים לא צריכים מבוגרים"
+    ],
+    "correct": 0,
+    "feedback": "נכון. התפתחות החינוך חיזקה את הרעיון שילדים זכאים ללמידה ולהתפתחות."
+  },
+  {
+    "unit": "בתי ספר",
+    "title": "חינוך וחברה",
+    "story": "חינוך ציבורי עזר ליצור שפה משותפת, ידע בסיסי ואפשרות להשתלבות טובה יותר בחברה ובעבודה.",
+    "q": "מה הייתה תרומה חברתית של בתי הספר הציבוריים?",
+    "options": [
+      "הרחבת ידע בסיסי והזדמנויות לילדים רבים יותר",
+      "מניעת כל למידה",
+      "הפיכת כל הילדים לבעלי מפעלים",
+      "ביטול הצורך במורים"
+    ],
+    "correct": 0,
+    "feedback": "נכון. חינוך ציבורי יכול להרחיב הזדמנויות וליצור בסיס משותף לחברה."
+  },
+  {
+    "unit": "חיבור להווה",
+    "title": "מהפכות היום",
+    "story": "גם היום טכנולוגיות כמו בינה מלאכותית ורובוטים משנות את החברה. כמו בעבר, צריך לחשוב מי מרוויח, מי נפגע ומה האחריות שלנו.",
+    "q": "מה השאלה החברתית החשובה בכל מהפכה טכנולוגית?",
+    "options": [
+      "איך מתעלמים מהשינוי?",
+      "מי מרוויח, מי נפגע ואיך משתמשים בטכנולוגיה באחריות?",
+      "איך מבטלים בתי ספר?",
+      "איך חוזרים לעולם בלי מכונות?"
+    ],
+    "correct": 1,
+    "feedback": "נכון. כל שינוי טכנולוגי דורש גם חשיבה מוסרית וחברתית."
+  },
+  {
+    "unit": "חיבור להווה",
+    "title": "בית הספר היום",
+    "story": "בית הספר של היום מתמודד עם מהפכה טכנולוגית חדשה. השאלה היא איך לשלב טכנולוגיה בלי לוותר על קשר אנושי וחשיבה עצמאית.",
+    "q": "מה כדאי לבית הספר לעשות מול טכנולוגיות חדשות?",
+    "options": [
+      "להמשיך בדיוק כמו פעם",
+      "לשלב טכנולוגיה לצד קשר אנושי, ביקורתיות ויצירתיות",
+      "לתת למחשבים להחליף הכול",
+      "לאסור כל שימוש בטכנולוגיה"
+    ],
+    "correct": 1,
+    "feedback": "נכון. השילוב הנכון הוא טכנולוגיה עם אנושיות, יצירתיות וחשיבה ביקורתית."
+  },
+  {
+    "unit": "חיבור להווה",
+    "title": "בינה מלאכותית",
+    "story": "בינה מלאכותית יכולה לעזור ללמוד, ליצור, לתרגם ולנתח מידע. אבל היא גם מעלה שאלות על אמינות, פרטיות ותלות בטכנולוגיה.",
+    "q": "מהי גישה אחראית לשימוש בבינה מלאכותית בלמידה?",
+    "options": [
+      "להשתמש בה ככלי עזר ולבדוק את המידע",
+      "להעתיק ממנה בלי לחשוב",
+      "להאמין לכל תשובה בלי בדיקה",
+      "לא ללמוד יותר בכלל"
+    ],
+    "correct": 0,
+    "feedback": "נכון. שימוש אחראי בטכנולוגיה דורש בדיקה, חשיבה עצמאית והבנה של מגבלות הכלי."
+  },
+  {
+    "unit": "חיבור להווה",
+    "title": "מי עלול להיפגע?",
+    "story": "כמו במהפכה התעשייתית, גם טכנולוגיות חדשות יכולות לעזור לחלק מהאנשים ולפגוע באחרים, למשל בעובדים שמקצועם משתנה.",
+    "q": "למה חשוב לשאול מי עלול להיפגע משינוי טכנולוגי?",
+    "options": [
+      "כדי לתכנן פתרונות הוגנים ולא להשאיר אנשים מאחור",
+      "כדי לעצור כל המצאה",
+      "כי טכנולוגיה תמיד רעה",
+      "כי רק בעלי מפעלים חשובים"
+    ],
+    "correct": 0,
+    "feedback": "נכון. אחריות חברתית פירושה לחשוב גם על מי שנפגע ולבנות פתרונות הוגנים."
+  },
+  {
+    "unit": "חיבור להווה",
+    "title": "השוואה בין מהפכות",
+    "story": "המהפכה התעשייתית מלמדת אותנו ששינוי טכנולוגי אינו רק עניין של מכונות. הוא משנה משפחות, עבודה, חינוך, ערים וזכויות.",
+    "q": "מה אפשר ללמוד מהמהפכה התעשייתית על מהפכות טכנולוגיות היום?",
+    "options": [
+      "שצריך לבדוק גם השפעות חברתיות ולא רק טכנולוגיות",
+      "שכל שינוי טוב לכולם מיד",
+      "שאין צורך בחוקים",
+      "שבתי ספר לא קשורים לחברה"
+    ],
+    "correct": 0,
+    "feedback": "נכון. מהפכה טכנולוגית משנה חברה שלמה ולכן צריך לבחון גם צדדים אנושיים, חברתיים ומוסריים."
+  }
+];
+
+let state = {
+  name: "",
+  index: 0,
+  selected: null,
+  score: 0,
+  answers: []
+};
+
+function $(id) { return document.getElementById(id); }
+
+function hideAll() {
+  ["screenStart", "screenQuiz", "screenOpen", "screenSummary", "screenTeacher"].forEach(id => $(id).classList.add("hidden"));
+}
+
+function startGame() {
+  const name = $("studentName").value.trim();
+  if (!name) {
+    alert("צריך לרשום שם לפני שמתחילים.");
+    return;
+  }
+  state = { name, index: 0, selected: null, score: 0, answers: [] };
+  hideAll();
+  $("screenQuiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = questions[state.index];
+  $("questionBadge").textContent = `שאלה ${state.index + 1} מתוך ${questions.length} · ${item.unit}`;
+  $("scoreBox").textContent = `ניקוד: ${state.score}`;
+  $("progress").style.width = `${Math.round((state.index / questions.length) * 100)}%`;
+  $("questionTitle").textContent = item.title;
+  $("questionStory").textContent = item.story;
+  $("questionText").textContent = item.q;
+  $("feedback").className = "feedback hidden";
+  $("feedback").textContent = "";
+  $("checkBtn").disabled = true;
+  $("checkBtn").classList.remove("hidden");
+  $("nextBtn").classList.add("hidden");
+  state.selected = null;
+
+  const options = $("options");
+  options.innerHTML = "";
+  item.options.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = text;
+    btn.onclick = () => selectOption(i);
+    options.appendChild(btn);
+  });
+
+  renderJourney();
+}
+
+function renderJourney() {
+  const list = $("journeyList");
+  list.innerHTML = "";
+  questions.forEach((q, i) => {
+    const li = document.createElement("li");
+    li.textContent = `${i + 1}. ${q.title}`;
+    if (i < state.index) li.classList.add("done");
+    if (i === state.index) li.classList.add("current");
+    list.appendChild(li);
+  });
+}
+
+function selectOption(i) {
+  state.selected = i;
+  document.querySelectorAll(".option").forEach((el, idx) => {
+    el.classList.toggle("selected", idx === i);
+  });
+  $("checkBtn").disabled = false;
+}
+
+function checkAnswer() {
+  const item = questions[state.index];
+  const correct = state.selected === item.correct;
+  if (correct) state.score += 10;
+
+  state.answers.push({
+    question: item.q,
+    selected: item.options[state.selected],
+    correctAnswer: item.options[item.correct],
+    correct
+  });
+
+  document.querySelectorAll(".option").forEach((el, idx) => {
+    el.disabled = true;
+    if (idx === item.correct) el.classList.add("good");
+    if (idx === state.selected && !correct) el.classList.add("bad");
+  });
+
+  $("feedback").className = `feedback ${correct ? "good" : "bad"}`;
+  $("feedback").innerHTML = `<strong>${correct ? "נכון!" : "לא מדויק."}</strong><br>${item.feedback}`;
+  $("checkBtn").classList.add("hidden");
+  $("nextBtn").classList.remove("hidden");
+  $("scoreBox").textContent = `ניקוד: ${state.score}`;
+}
+
+function nextQuestion() {
+  if (state.index < questions.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else {
+    $("progress").style.width = "100%";
+    hideAll();
+    $("screenOpen").classList.remove("hidden");
+  }
+}
+
+function finishGame() {
+  const open1 = $("open1").value.trim();
+  const open2 = $("open2").value.trim();
+  const open3 = $("open3").value.trim();
+
+  if (!open1 || !open2 || !open3) {
+    alert("צריך לענות על שלוש השאלות הפתוחות לפני הסיום.");
+    return;
+  }
+
+  const result = {
+    name: state.name,
+    date: new Date().toLocaleString("he-IL"),
+    score: state.score,
+    maxScore: questions.length * 10,
+    percent: Math.round((state.score / (questions.length * 10)) * 100),
+    open1,
+    open2,
+    open3,
+    answers: state.answers
+  };
+
+  saveResult(result);
+  sendToGoogleSheets(result);
+  renderSummary(result);
+}
+
+function saveResult(result) {
+  const existing = JSON.parse(localStorage.getItem("industrialResults") || "[]");
+  existing.push(result);
+  localStorage.setItem("industrialResults", JSON.stringify(existing));
+}
+
+async function sendToGoogleSheets(result) {
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE")) return;
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(result)
+    });
+  } catch (error) {
+    console.warn("שליחה לגוגל שיטס נכשלה", error);
+  }
+}
+
+function renderSummary(result) {
+  hideAll();
+  $("screenSummary").classList.remove("hidden");
+  $("summaryTitle").textContent = `כל הכבוד, ${result.name}!`;
+
+  let level = "בתהליך למידה";
+  if (result.percent >= 85) level = "שליטה מצוינת בחומר";
+  else if (result.percent >= 65) level = "הבנה טובה של החומר";
+  else if (result.percent >= 45) level = "התחלה טובה, כדאי לחזור על כמה נקודות";
+
+  $("studentSummary").innerHTML = `
+    <div class="summary-box">
+      <strong>ניקוד:</strong> ${result.score} מתוך ${result.maxScore}<br>
+      <strong>אחוז הצלחה:</strong> ${result.percent}%<br>
+      <strong>סיכום למידה:</strong> ${level}
+    </div>
+
+    <div class="summary-box">
+      <h3>מה תרגלת?</h3>
+      <ul>
+        <li>החיים לפני המהפכה התעשייתית</li>
+        <li>השפעת המכונות והמפעלים</li>
+        <li>תנאי עבודה וניצול ילדים</li>
+        <li>התפתחות בתי הספר</li>
+        <li>חיבור בין מהפכות בעבר למהפכות טכנולוגיות היום</li>
+      </ul>
+    </div>
+
+    <div class="summary-box">
+      <h3>התשובות הפתוחות שלך</h3>
+      <p><strong>1. ניצול ילדים:</strong><br>${escapeHtml(result.open1)}</p>
+      <p><strong>2. בתי הספר:</strong><br>${escapeHtml(result.open2)}</p>
+      <p><strong>3. מהפכה היום:</strong><br>${escapeHtml(result.open3)}</p>
+    </div>
+  `;
+}
+
+function showTeacher() {
+  hideAll();
+  $("screenTeacher").classList.remove("hidden");
+  renderTeacherTable();
+}
+
+function renderTeacherTable() {
+  const results = JSON.parse(localStorage.getItem("industrialResults") || "[]");
+  const body = $("resultsBody");
+  body.innerHTML = "";
+
+  if (!results.length) {
+    body.innerHTML = `<tr><td colspan="7">אין עדיין תוצאות שמורות בדפדפן הזה.</td></tr>`;
+    return;
+  }
+
+  results.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${escapeHtml(r.name)}</td>
+      <td>${escapeHtml(r.date)}</td>
+      <td>${r.score}/${r.maxScore}</td>
+      <td>${r.percent}%</td>
+      <td>${escapeHtml(r.open1)}</td>
+      <td>${escapeHtml(r.open2)}</td>
+      <td>${escapeHtml(r.open3)}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function exportCSV() {
+  const results = JSON.parse(localStorage.getItem("industrialResults") || "[]");
+  if (!results.length) {
+    alert("אין נתונים לייצוא.");
+    return;
+  }
+
+  const headers = ["שם", "תאריך", "ניקוד", "מקסימום", "אחוז הצלחה", "שאלה פתוחה 1", "שאלה פתוחה 2", "שאלה פתוחה 3"];
+  const rows = results.map(r => [
+    r.name, r.date, r.score, r.maxScore, r.percent, r.open1, r.open2, r.open3
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(","))
+    .join("\n");
+
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "industrial-revolution-results.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearResults() {
+  if (confirm("למחוק את כל תוצאות התלמידים מהדפדפן הזה?")) {
+    localStorage.removeItem("industrialResults");
+    renderTeacherTable();
+  }
+}
+
+function restart() {
+  $("studentName").value = "";
+  $("open1").value = "";
+  $("open2").value = "";
+  $("open3").value = "";
+  goHome();
+}
+
+function goHome() {
+  hideAll();
+  $("screenStart").classList.remove("hidden");
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+</script>
+</body>
+</html>
